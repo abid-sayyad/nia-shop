@@ -105,4 +105,3 @@ Don't register the Pi's runner while the repo is public for GitHub Pages.
 A self-hosted runner runs whatever a workflow tells it to. GitHub advises against
 self-hosted runners on public repositories, because a pull request from a stranger
 could run code on your Pi.
-# nia-shop

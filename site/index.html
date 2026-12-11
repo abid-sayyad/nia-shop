@@ -20,8 +20,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.hero{position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"nav nav" "gap gap" "copy ctrl" "spec spec";padding:0 max(4vw,16px);overflow:hidden;overflow:clip}
-#stage{position:absolute;inset:0;z-index:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.hero{pointer-events:none;position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"nav nav" "gap gap" "copy ctrl" "spec spec";padding:0 max(4vw,16px);overflow:hidden;overflow:clip}
+#stage{position:fixed;inset:0;z-index:0;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #glow{position:absolute;left:50%;top:45%;width:110vmax;height:110vmax;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none}
 #gl:active{cursor:grabbing}
@@ -68,9 +68,38 @@ button:focus-visible{outline:2px solid var(--led);outline-offset:3px}
 .move button[aria-pressed=true]{border-color:var(--led);color:var(--led)}
 .move .note{margin:2px 0 0;min-height:0}
 @media(hover:none){.move{display:grid}nav a{padding:10px 0}button{-webkit-tap-highlight-color:transparent}}
+/* the pendant stays on screen (fixed canvas) while the Inside section scrolls past and takes it apart */
+.gap{grid-area:gap}
+.inside{position:relative;z-index:1;pointer-events:none;padding:0 max(4vw,16px)}
+.step{min-height:100vh;display:flex;align-items:center}
+.card{pointer-events:auto;max-width:440px;background:rgba(5,6,8,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
+.card.wide{max-width:600px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.card h2{font:300 clamp(30px,3.4vw,42px)/1.08 Sora,sans-serif;letter-spacing:-.02em;margin:0 0 12px;color:var(--lit)}
+.card p{margin:0 0 14px}
+.card p:last-child{margin-bottom:0}
+.lorem{color:var(--mute);font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 16px;font-size:14px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;color:var(--ink);font-weight:500}
+.kv.two{grid-template-columns:auto 1fr auto 1fr}
+.step.last{min-height:110vh}
+.flyers{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.flyer{position:absolute;left:0;top:0;z-index:0;font-size:13px;line-height:1.55;color:var(--mute);will-change:transform;visibility:hidden}
+.flyer::before{content:'';position:absolute;inset:-7px -12px;z-index:-1;border-radius:12px;background:rgba(5,6,8,.8);border:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:var(--p,0)}
+.tags{display:flex;flex-wrap:wrap;gap:10px 32px;margin:0 0 14px}
+.tag{font-size:13px;line-height:1.55;color:var(--mute)}
+.tag b{display:block;font:600 15px/1.3 Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.flyer b{display:block;font:600 15px/1.3 Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.flyer.dd{font-size:14px;color:var(--ink);font-weight:500}
+.foot{position:relative;z-index:1;padding:28px max(4vw,16px) 40px;color:#5d626c;font-size:13px;border-top:1px solid var(--line);background:var(--bg);margin:0}
+@media(max-width:640px){.kv.two{grid-template-columns:auto 1fr}}
 @media(max-width:900px),(max-height:520px){
 .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto;grid-template-areas:"nav" "copy" "gap" "ctrl" "spec";min-height:0}
-#stage{position:relative;inset:auto;grid-area:gap;height:58svh;min-height:340px;margin:0 calc(-1 * max(4vw,16px));touch-action:pan-y}
+.gap{height:58svh;min-height:340px}
+.step{min-height:115svh;align-items:flex-end;padding-bottom:8svh}
+.card{max-width:none;background:rgba(5,6,8,.82);padding:20px}
+.card h2{font-size:30px}
 #glow,#wait{top:50%}
 .copy{padding-bottom:0;max-width:none}
 h1{font-size:64px;margin-bottom:8px}
@@ -84,16 +113,17 @@ nav .links{gap:16px}
 </style>
 </head>
 <body>
-<main class="hero">
-  <nav aria-label="Main">
-    <span class="mark">Nia</span>
-    <div class="links"><a href="#gl">The pendant</a><a href="#specs">Specs</a><a href="#order">Order</a></div>
-  </nav>
-  <div id="stage">
+<div id="stage">
     <div id="glow"></div>
     <p id="wait">Loading the pendant…</p>
     <canvas id="gl" tabindex="0" aria-label="3D model of the Nia pendant. Grab the middle to carry it anywhere and let go to drop it, grab the rim to tilt it, drag beside it or use the arrow keys to turn it, Q and E to tilt it, space to shake it."></canvas>
   </div>
+<main class="hero">
+  <nav aria-label="Main">
+    <span class="mark">Nia</span>
+    <div class="links"><a href="#gl">The pendant</a><a href="#inside">Specs</a><a href="#order">Order</a></div>
+  </nav>
+  <div class="gap" aria-hidden="true"></div>
   <section class="copy">
     <h1>Nia</h1>
     <p class="lede">A pendant with 216 LEDs that flow like liquid as you move. In brass, silver or greyish black, designed from the circuit board up.</p>
@@ -111,13 +141,23 @@ nav .links{gap:16px}
     <div class="mrow"><button class="buy" id="order2">Order Nia</button><button class="ghost" id="replay2">Replay start-up</button></div>
   </section>
   <section class="specs" id="specs" aria-label="Specs">
-    <div><b>216 LEDs</b>in a 30 mm circle</div>
-    <div><b id="caseSpec">Brass case</b>with a glass watch-glass</div>
-    <div><b>BMA400</b>accelerometer</div>
-    <div><b>RP2354</b>microcontroller</div>
-    <div><b>LiR2450</b>rechargeable, USB-C</div>
+    <div data-k="leds"><b>216 LEDs</b>in a 30 mm circle</div>
+    <div data-k="case"><b id="caseSpec">Brass case</b>with a glass watch-glass</div>
+    <div data-k="motion"><b>BMA400</b>accelerometer</div>
+    <div data-k="mcu"><b>RP2354</b>microcontroller</div>
+    <div data-k="battery"><b>LiR2450</b>rechargeable, USB-C</div>
   </section>
 </main>
+<section class="inside" id="inside" aria-label="Inside Nia">
+  <div class="step"><div class="card"><p class="eyebrow">Inside Nia</p><h2>Four layers, 11.8 mm thick</h2><p>Scroll to take Nia apart, layer by layer. Every part you see comes from the pendant's own CAD file. Scroll back up to put it together again.</p><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet.</p></div></div>
+  <div class="step"><div class="card"><p class="eyebrow">Layer 1</p><h2>Watch-glass</h2><p>A domed glass sits over the LEDs and softens each one into its own point of light.</p><dl class="kv"><dt>Diameter</dt><dd>37 mm</dd><dt>Dome</dt><dd>2.3 mm</dd><dt>Material</dt><dd>To be confirmed</dd></dl><p class="lorem">Sed posuere consectetur est at lobortis. Cras mattis consectetur purus sit amet fermentum. Donec ullamcorper nulla non metus auctor fringilla.</p></div></div>
+  <div class="step"><div class="card"><p class="eyebrow">Layer 2</p><h2>The case</h2><div class="tags"><div class="tag" data-k="case"><b>Brass case</b>with a glass watch-glass</div></div><p>The case holds everything together and carries the loop for the cord. The front edge is rounded so it sits smoothly against you.</p><dl class="kv"><dt>Diameter</dt><dd>39 mm</dd><dt>Finish</dt><dd>Brass, silver or greyish black</dd><dt>Front edge</dt><dd>0.7 mm radius</dd></dl><p class="lorem">Vestibulum id ligula porta felis euismod semper. Maecenas faucibus mollis interdum. Nullam quis risus eget urna mollis ornare vel eu leo.</p></div></div>
+  <div class="step"><div class="card"><p class="eyebrow">Layer 3</p><h2>216 LEDs</h2><div class="tags"><div class="tag" data-k="leds"><b>216 LEDs</b>in a 30 mm circle</div></div><p>Each LED is lit on its own, so the light can flow across the board like a liquid.</p><dl class="kv"><dt>LEDs</dt><dd>216 × 0402</dd><dt>Grid</dt><dd>1.9 mm pitch, 30 mm circle</dd><dt>Board</dt><dd>34.4 mm round, 1.5 mm thick</dd><dt>Solder mask</dt><dd>Black</dd></dl><p class="lorem">Aenean lacinia bibendum nulla sed consectetur. Curabitur blandit tempus porttitor. Etiam porta sem malesuada magna mollis euismod.</p></div></div>
+  <div class="step"><div class="card"><p class="eyebrow">Layer 3, back</p><h2>The electronics</h2><div class="tags"><div class="tag" data-k="mcu"><b>RP2354</b>microcontroller</div><div class="tag" data-k="motion"><b>BMA400</b>accelerometer</div></div><p>On the back of the board, a motion sensor feels every tilt and a small chip turns it into the flow of light.</p><dl class="kv"><dt>Microcontroller</dt><dd>RP2354</dd><dt>Motion sensor</dt><dd>BMA400 accelerometer</dd><dt>Charger</dt><dd>MCP73831</dd><dt>Port</dt><dd>USB-C</dd></dl><p class="lorem">Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Nulla vitae elit libero, a pharetra augue. Donec sed odio dui.</p></div></div>
+  <div class="step"><div class="card"><p class="eyebrow">Layer 4</p><h2>Back cover</h2><div class="tags"><div class="tag" data-k="battery"><b>LiR2450</b>rechargeable, USB-C</div></div><p>The cover closes the case and keeps the electronics sealed in.</p><dl class="kv"><dt>Diameter</dt><dd>39 mm</dd><dt>Thickness</dt><dd>2 mm</dd><dt>Battery</dt><dd>LiR2450 rechargeable</dd></dl><p class="lorem">Morbi leo risus, porta ac consectetur ac, vestibulum at eros. Cum sociis natoque penatibus et magnis dis parturient montes.</p></div></div>
+  <div class="step last"><div class="card wide"><p class="eyebrow">Specs</p><h2>Everything in one place</h2><dl class="kv two"><dt>Diameter</dt><dd>39 mm</dd><dt>Thickness</dt><dd>11.8 mm</dd><dt>LEDs</dt><dd data-k="leds">216 × 0402</dd><dt>LED grid</dt><dd>1.9 mm pitch</dd><dt>Board</dt><dd>34.4 mm, 1.5 mm thick</dd><dt>Watch-glass</dt><dd>37 mm, domed</dd><dt>Case</dt><dd data-k="case">Brass, silver or greyish black</dd><dt>Microcontroller</dt><dd data-k="mcu">RP2354</dd><dt>Motion</dt><dd data-k="motion">BMA400 accelerometer</dd><dt>Charging</dt><dd>MCP73831, USB-C</dd><dt>Battery</dt><dd data-k="battery">LiR2450 rechargeable</dd><dt>Weight</dt><dd>To be confirmed</dd><dt>Battery life</dt><dd>To be confirmed</dd><dt>Water resistance</dt><dd>To be confirmed</dd></dl><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus, posuere velit aliquet. Vestibulum id ligula porta felis euismod semper. Maecenas faucibus mollis interdum. Nullam quis risus eget urna mollis ornare vel eu leo.</p></div></div>
+</section>
+<p class="foot">Nia. Dimensions come from the pendant's CAD file; lines marked to be confirmed and the grey text are placeholders.</p>
 <!-- three.js r147, vendored so the site does not depend on a CDN -->
 <script src="vendor/three/three.min.js"></script>
 <script src="vendor/three/GLTFLoader.js"></script>
@@ -130,6 +170,7 @@ const CASES=[{n:'Brass',c:'#b8913f',col:[.78,.55,.2],r:.3},{n:'Silver',c:'#c9ccd
 const LEDS=[{n:'White',c:'#ffffff',p:[.05,.05,.05]},{n:'Ice',c:'#3fc4ff',p:[.05,.05,.05]},{n:'Ember',c:'#ff9a1f',p:[.05,.05,.05]},{n:'Mint',c:'#2dff98',p:[.05,.05,.05]},{n:'Rose',c:'#ff4f9e',p:[.05,.05,.05]}];
 const $=id=>document.getElementById(id);
 const stage=$('stage'),cv=$('gl'),glowEl=$('glow'),root=document.documentElement,wait=$('wait');
+const gapEl=document.querySelector('.gap'),insideEl=$('inside'),stepEls=[...document.querySelectorAll('.inside .step')];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch=matchMedia('(hover: none)').matches;
 const narrowQ=matchMedia('(max-width:900px),(max-height:520px)'),narrow=()=>narrowQ.matches;
@@ -141,6 +182,36 @@ let ledHex=LEDS[0].c,ledIdx=0;
 
 function swatches(el,list,cur,on){el.innerHTML=list.map((o,i)=>`<button style="--c:${o.c}" aria-label="${o.n}" aria-pressed="${i===cur}" data-i="${i}"></button>`).join('');
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));on(+b.dataset.i)})}
+
+/* the hero's spec strip: when you scroll, its specs stay docked at the bottom of the screen
+   (clear of the pendant), then each one travels into its own section's card as that card comes up.
+   Everything follows the scroll position, so scrolling back up sends them home again. */
+{const strip=$('specs'),layer=document.createElement('div');layer.className='flyers';layer.setAttribute('aria-hidden','true');document.body.append(layer);
+ const clean=h=>h.replace(/ id="[^"]*"/g,'');
+ const F=[...strip.querySelectorAll('[data-k]')].map((el,i)=>{const d=document.createElement('div');d.className='flyer';layer.append(d);
+  return {el,d,i,tgt:document.querySelector(`.tag[data-k="${el.dataset.k}"]`),html:''}}).filter(f=>f.tgt);
+ const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(upd)};
+ function upd(){raf=0;const vh=innerHeight,sr=strip.getBoundingClientRect();
+  const dock=Math.min(sr.top+scrollY,vh-14-sr.height),shift=Math.max(0,dock-sr.top),dk=ease(shift/60);
+  strip.style.opacity=(1-dk).toFixed(3);
+  for(const f of F){const html=clean(f.el.innerHTML);
+   if(f.html!==html){f.html=html;f.d.innerHTML=html}
+   if(f.tgt.innerHTML!==html)f.tgt.innerHTML=html;
+   f.el.style.visibility='hidden';
+   const s=f.el.getBoundingClientRect(),t=f.tgt.getBoundingClientRect();
+   const p=ease((vh*1.02-t.top)/(vh*.4)-f.i*.03),x0=s.left,y0=s.top+shift,st=f.d.style;
+   if(p>=.999){f.tgt.style.visibility='visible';f.tgt.style.opacity=1;st.visibility='hidden';continue}
+   st.visibility='visible';
+   let x=x0+(t.left-x0)*p,y=y0+(t.top-y0)*p-Math.sin(p*Math.PI)*vh*.05,w=s.width+(t.width-s.width)*p,o=1;
+   if(still){x=x0;y=y0;w=s.width;o=1-p;f.tgt.style.visibility='visible';f.tgt.style.opacity=p.toFixed(3)}
+   else f.tgt.style.visibility='hidden';
+   st.width=w.toFixed(1)+'px';st.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;st.opacity=o.toFixed(3);
+   st.setProperty('--p',(dk*(1-p)).toFixed(3))}}
+ addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
+ if(document.fonts)document.fonts.ready.then(req);
+ document.addEventListener('click',()=>setTimeout(req,0));req();}
 
 if(!window.THREE||!THREE.GLTFLoader){wait.textContent='The 3D viewer could not load. Check your connection and reload.'}
 else{
@@ -182,6 +253,7 @@ const holder=new THREE.Group();scene.add(holder);
 const pivot=new THREE.Group();pivot.position.y=PIV;pivot.rotation.order='YXZ';holder.add(pivot);
 const model=new THREE.Group();model.scale.setScalar(SC);model.position.y=-PIV;model.position.z=1.5*SC;pivot.add(model);
 
+const gGlass=new THREE.Group(),gBoard=new THREE.Group(),gCover=new THREE.Group();model.add(gGlass,gBoard,gCover);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.55,24,56),brass);ring.position.set(0,RINGY,-1.5);ring.rotation.y=Math.PI/2;model.add(ring);
 const solder=new THREE.Mesh(new THREE.SphereGeometry(.7,20,12),brass);solder.scale.set(1,.45,1);solder.position.set(0,19.45,-1.5);model.add(solder);
 
@@ -267,6 +339,13 @@ function onModel(gltf){
  const mats={casing:brass,cover:brassSoft,glass:glass,pcb:pcbMat,usb:tinMat,chips:chipMat,pins:tinMat};
  gltf.scene.traverse(o=>{if(o.isMesh){const k=Object.keys(mats).find(n=>o.name.startsWith(n)||(o.parent&&o.parent.name.startsWith(n)));o.material=mats[k]||chipMat;if(k==='glass')o.renderOrder=2}});
  model.add(gltf.scene,pcbTop,bodyM,endM,topM,halos,under,spill);
+ /* exploded view: the case (with the loop and cord) stays put, the glass lifts off the front,
+    the LED board and the back cover slide out of the back */
+ model.updateMatrixWorld(true);
+ const part=n=>{const out=[];gltf.scene.traverse(o=>{if(o.name&&o.name.startsWith(n)&&!(o.parent&&o.parent.name&&o.parent.name.startsWith(n)))out.push(o)});return out};
+ part('glass').forEach(o=>gGlass.attach(o));
+ [...part('pcb'),...part('chips'),...part('usb'),...part('pins'),pcbTop,bodyM,endM,topM,halos,under].forEach(o=>gBoard.attach(o));
+ part('cover').forEach(o=>gCover.attach(o));
  wait.remove();ready=true;boot=performance.now()+(reduce?-5000:600)}
 const failed=()=>{wait.textContent='The pendant model could not load. Reload to try again.'};
 (async()=>{try{
@@ -306,8 +385,8 @@ const clamp=(v,a)=>Math.max(-a,Math.min(a,v));
 let twist=null;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
  const h=!e.shiftKey&&e.button===0?hit(e):null;
- if(h&&h.k==='c'){carry={x:e.clientX,y:e.clientY,ox:hand.x,oy:hand.y};cv.style.cursor='grabbing'}
- else if(h){twist={cx:h.cx,cy:h.cy,a:Math.atan2(-(e.clientY-h.cy),e.clientX-h.cx),t:performance.now()};st.vz=0;cv.style.cursor='grabbing'}
+ if(h&&h.k==='c'&&X.s<.05){carry={x:e.clientX,y:e.clientY,ox:hand.x,oy:hand.y};cv.style.cursor='grabbing'}
+ else if(h&&h.k==='r'&&(X.s<.05||e.pointerType!=='touch')){twist={cx:h.cx,cy:h.cy,a:Math.atan2(-(e.clientY-h.cy),e.clientX-h.cx),t:performance.now()};st.vz=0;cv.style.cursor='grabbing'}
  else drag={x:e.clientX,y:e.clientY}});
 cv.addEventListener('pointermove',e=>{
  if(carry){const u=upp(),lm=limits();hand.tx=clamp(carry.ox+(e.clientX-carry.x)*u,lm.x);hand.ty=clamp(carry.oy-(e.clientY-carry.y)*u,lm.y)}
@@ -316,7 +395,7 @@ cv.addEventListener('pointermove',e=>{
   st.vz=clamp(st.vz*.5+.5*da/Math.max(.008,(now-twist.t)/1000),14);twist.t=now}
  else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
   st.y+=dx*.012;st.x=Math.max(-1.3,Math.min(1.3,st.x+dy*.01));st.vy=dx*.7;st.vx=dy*.6}
- else if(e.pointerType==='mouse'){const h=hit(e);cv.style.cursor=h?(h.k==='c'?'grab':'alias'):'ew-resize'}});
+ else if(e.pointerType==='mouse'){const h=hit(e);cv.style.cursor=h?(h.k==='c'&&X.s<.05?'grab':h.k==='r'?'alias':'ew-resize'):'ew-resize'}});
 const end=()=>{drag=null;cv.style.cursor='';
  if(carry){carry=null;hand.tx=0;hand.ty=0}
   if(twist){if(performance.now()-twist.t>120)st.vz=0;twist=null;const n=Math.round(st.z/(2*Math.PI));st.z-=n*2*Math.PI;prevZ-=n*2*Math.PI}};
@@ -360,17 +439,19 @@ const hero=document.querySelector('.hero');
 function show(t){const r=t.getBoundingClientRect();if(r.top>=0&&r.bottom<=innerHeight)return;
  scrollTo({top:Math.max(0,scrollY+r.top-12),behavior:reduce?'auto':'smooth'})}
 hero.addEventListener('scroll',()=>{if(hero.scrollTop||hero.scrollLeft){hero.scrollTop=0;hero.scrollLeft=0}});
-document.querySelectorAll('nav a[href="#gl"],nav a[href="#specs"]').forEach(a=>a.addEventListener('click',e=>{
+document.querySelectorAll('nav a[href="#gl"],nav a[href="#inside"]').forEach(a=>a.addEventListener('click',e=>{
  const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();hero.scrollTop=0;
- if(t.id==='specs'){t.tabIndex=-1}t.focus({preventScroll:true});show(t.id==='gl'?stage:t)}));
+ if(t.id!=='gl'){t.tabIndex=-1}t.focus({preventScroll:true});
+ if(t.id==='gl')scrollTo({top:0,behavior:reduce?'auto':'smooth'});else scrollTo({top:Math.max(0,scrollY+t.getBoundingClientRect().top),behavior:reduce?'auto':'smooth'})}));
 
+let baseDist=6;
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;
  const tn=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),fit=2.9/tn;let dist=Math.max(fit,fit*1.05/camera.aspect)*(narrow()?1.08:1.55);
  if(!narrow()){/* keep the pendant clear of the copy on the left and the controls on the right */
   const sr=stage.getBoundingClientRect(),cr=document.querySelector('.copy').getBoundingClientRect(),kr=document.querySelector('.ctrl').getBoundingClientRect();
   const side=Math.max(cr.right-sr.left,sr.right-kr.left)+32,free=Math.max(w*.18,w-2*side);
   dist=Math.max(dist,2.1*w/free/camera.aspect/tn)}
- camera.position.set(0,0,dist);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+ baseDist=dist;camera.position.set(0,0,dist);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
  hmat.uniforms.uScale.value=h*renderer.getPixelRatio()/tn}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
 if(document.fonts)document.fonts.ready.then(size);
@@ -379,9 +460,26 @@ const qi=new THREE.Quaternion(),down=new THREE.Vector3(),acc={x:0,y:0},ctr=new T
 let last=performance.now(),frame=0,lum=0,prevZ=0,onScreen=true;
 if('IntersectionObserver' in window)new IntersectionObserver(es=>{onScreen=es[es.length-1].isIntersecting}).observe(stage);
 const G=30,KF=70/G;/* scene gravity, and its scale to the fluid's units */
+/* scroll: X.s is how far the Inside section has come in; X.e[i] is how far each step's card has
+   scrolled up. Both follow the scroll position, so scrolling back up reverses everything. */
+const X={s:0,exit:0,e:stepEls.map(()=>0)};
+const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+function scrollState(dt){const vh=innerHeight,k=Math.min(1,dt*7),ir=insideEl.getBoundingClientRect();
+ X.s+=(sm((vh-ir.top)/(vh*.8))-X.s)*k;
+ stepEls.forEach((el,i)=>{const r=el.getBoundingClientRect();X.e[i]+=(sm((vh*.85-r.top)/(vh*.6))-X.e[i])*k});
+ X.exit=Math.max(0,vh-ir.bottom)}
 function tick(now){
  if(!onScreen||document.hidden){last=now;requestAnimationFrame(tick);return}
  const dt=Math.min(.033,(now-last)/1000);last=now;frame++;const t=now/1000;
+ scrollState(dt);
+ const E=X.e,glassOut=E[1],boardOut=E[2],backView=Math.max(0,E[4]-E[6]),coverOut=E[5];
+ gGlass.position.z=17*glassOut;gBoard.position.z=-15*boardOut;gCover.position.z=-15*boardOut-16*coverOut;
+ /* where the pendant sits on screen: the hero spot, then beside the Inside cards, then it scrolls away at the end */
+ {const w=cv.clientWidth,h=cv.clientHeight;
+  if(w&&h){const nw=narrow();let hx=w/2,hy=h/2;if(nw){const g=gapEl.getBoundingClientRect();hy=g.top+g.height/2}
+   const ix=nw?w/2:w*.7,iy=nw?h*.3:h*.5,ax=hx+(ix-hx)*X.s,ay=hy+(iy-hy)*X.s-X.exit;
+   camera.position.z=baseDist*(1+(nw?.55:.3)*X.s+.25*(glassOut+boardOut+coverOut)/3);
+   camera.setViewOffset(w,h,w/2-ax,h/2-ay,w,h)}}
  /* the hand: stiff while you hold it. Let go and it falls under gravity until the cord catches it,
     then swings back to the middle. The fluid feels gravity minus this acceleration, so it floats while falling */
  for(let k=0,h=dt/2;k<2;k++){
@@ -392,7 +490,7 @@ function tick(now){
  const fa=Math.min(1,dt*18);acc.x+=(clamp(hand.ax,150)-acc.x)*fa;acc.y+=(clamp(hand.ay,150)-acc.y)*fa;
  if(!carry)holdTilt*=Math.max(0,1-dt*4);
  if(tilt){tg.x=tilt.x;tg.z=tilt.z;tg.y=0}
- else{tg.z=carry?holdTilt:(reduce?0:.05*Math.sin(t*1.1));tg.x=carry?clamp(hand.vy*.05,.5):0;tg.y=0}
+ else{tg.z=carry?holdTilt:(reduce?0:.05*Math.sin(t*1.1));tg.x=carry?clamp(hand.vy*.05,.5):.2*X.s;tg.y=-.6*X.s-1.95*backView}
  if(!drag){st.vy+=((tg.y-st.y)*9-st.vy*2.2)*dt;st.vx+=((tg.x-st.x)*14-st.vx*2.4)*dt}
  if(!twist)st.vz+=((tg.z-st.z)*16-st.vz*1.6-acc.x*.2)*dt;
  if(carry)st.vx+=(-acc.y*.02)*dt;
