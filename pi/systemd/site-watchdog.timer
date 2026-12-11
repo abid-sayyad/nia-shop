@@ -1,0 +1,11 @@
+# /etc/systemd/system/site-watchdog.timer
+[Unit]
+Description=Run the website watchdog every 5 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+Unit=site-watchdog.service
+
+[Install]
+WantedBy=timers.target

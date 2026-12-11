@@ -1,0 +1,47 @@
+# Push to main -> build on GitHub -> deploy on the Raspberry Pi -> check -> roll back if broken.
+name: Build and deploy the shop
+
+# While the shop is on GitHub Pages (pages.yml), this workflow only runs when you
+# start it by hand. When the Pi and its runner are ready, make the repo private,
+# disable pages.yml, and put these two lines back under "on:":
+#   push:
+#     branches: [main]
+on:
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits for the one in progress.
+concurrency:
+  group: deploy-shop
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and check the site
+        run: bash scripts/build.sh
+      - name: Pack the built site
+        run: tar -czf site.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site.tar.gz
+          retention-days: 14
+
+  deploy:
+    needs: build
+    # The runner installed on your Pi carries the extra label "pi".
+    runs-on: [self-hosted, pi]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+      - name: Switch the Pi to this release (rolls back by itself if the check fails)
+        run: /opt/sitedeploy/deploy.sh shop site.tar.gz "${GITHUB_SHA::7}"
+      - name: Clean up
+        if: always()
+        run: rm -f site.tar.gz

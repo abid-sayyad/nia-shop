@@ -1,0 +1,8 @@
+# /etc/systemd/system/site-watchdog.service
+[Unit]
+Description=Check the websites and roll back a broken release
+After=network-online.target caddy.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/sitedeploy/watchdog.sh

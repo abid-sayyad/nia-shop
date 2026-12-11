@@ -1,0 +1,57 @@
+# Put this in your blog repo as .github/workflows/deploy.yml
+# Builds the Jekyll blog with its own Gemfile on GitHub's machine, then deploys it to the Pi.
+name: Build and deploy the blog
+
+on:
+  push:
+    branches: [main]   # change to your blog's branch if it is not main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-blog
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby and install the Gemfile's gems
+        uses: ruby/setup-ruby@v1
+        with:
+          # Uses .ruby-version if your repo has one; otherwise set the version you use locally.
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Build with Jekyll
+        run: bundle exec jekyll build --destination _site
+        env:
+          JEKYLL_ENV: production
+
+      - name: Check the build
+        run: |
+          test -s _site/index.html || { echo "BUILD FAILED: no index.html"; exit 1; }
+          echo "$GITHUB_SHA" > _site/version.txt
+          tar -czf site.tar.gz -C _site .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site.tar.gz
+          retention-days: 14
+
+  deploy:
+    needs: build
+    runs-on: [self-hosted, pi]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+      - name: Switch the Pi to this release (rolls back by itself if the check fails)
+        run: /opt/sitedeploy/deploy.sh blog site.tar.gz "${GITHUB_SHA::7}"
+      - name: Clean up
+        if: always()
+        run: rm -f site.tar.gz

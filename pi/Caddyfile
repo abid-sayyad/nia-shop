@@ -1,0 +1,57 @@
+# /etc/caddy/Caddyfile  (Cloudflare Tunnel setup, the recommended one)
+# Cloudflare serves HTTPS to visitors and passes requests through the tunnel to
+# Caddy on this Pi. Caddy only listens on the Pi itself (127.0.0.1:8080), so
+# nothing on your home network or router is opened.
+{
+	auto_https off
+}
+
+(static_site) {
+	bind 127.0.0.1 [::1]
+	encode zstd gzip
+	try_files {path} {path}.html
+	file_server
+
+	# Pages always revalidate, so a new deploy (or a rollback) shows at once.
+	@pages path / *.html */
+	header @pages Cache-Control "no-cache"
+	# Other files may be cached briefly.
+	@files not path / *.html */
+	header @files Cache-Control "public, max-age=300"
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	log {
+		output file /var/log/caddy/{args[0]}.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}
+
+# The pendant shop
+http://shop.breaksnbuilds.space:8080 {
+	root * /srv/sites/shop/current
+	import static_site shop
+	@glb path *.glb
+	header @glb Content-Type model/gltf-binary
+}
+
+# The blog, at the bare domain
+http://breaksnbuilds.space:8080 {
+	root * /srv/sites/blog/current
+	import static_site blog
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
+}
+
+# www goes to the bare domain
+http://www.breaksnbuilds.space:8080 {
+	bind 127.0.0.1 [::1]
+	redir https://breaksnbuilds.space{uri} permanent
+}

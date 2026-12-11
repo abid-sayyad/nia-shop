@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nia pendant</title>
+<meta name="description" content="Nia: a round LED pendant whose 216 lights move like liquid when you wear it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a jewellery window at night
+   IDEA the pendant is the only light source on the page; everything else is lit by it
+   PICTURE the pendant from its own CAD, carried, dropped or tilted by hand, in brass, silver or greyish black, on a paracord, centred, 216 LEDs each lit on its own
+   COLOUR near-black ground in both themes, cool grey ink, the chosen LED colour as the only accent
+   TYPE Sora light for the name, Inter for text
+   LAYOUT laptop: pendant fills the screen centre, copy lower left, controls lower right; phone: name, pendant, controls, specs */
+:root{color-scheme:dark;--bg:#050608;--ink:#d8dbe1;--mute:#8b909a;--line:#1b1e24;--led:#fff1dc;--lit:#d8dbe1}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.hero{position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"nav nav" "gap gap" "copy ctrl" "spec spec";padding:0 max(4vw,16px);overflow:hidden;overflow:clip}
+#stage{position:absolute;inset:0;z-index:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#glow{position:absolute;left:50%;top:45%;width:110vmax;height:110vmax;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none}
+#gl:active{cursor:grabbing}
+#gl:focus-visible{box-shadow:inset 0 0 0 2px var(--led)}
+#wait{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);color:var(--mute);font-size:14px;margin:0;text-align:center;white-space:nowrap}
+nav,.copy,.ctrl,.specs{position:relative;z-index:1;pointer-events:none}
+nav a,nav span,.copy>*,.ctrl>*,.specs>*{pointer-events:auto}
+nav{grid-area:nav;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
+.mark{font:600 20px/1 Sora,sans-serif;letter-spacing:-.02em;color:var(--lit)}
+nav .links{display:flex;gap:22px;flex-wrap:wrap;font-size:14px}
+nav a{color:var(--mute);text-decoration:none}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+.copy{grid-area:copy;align-self:end;max-width:360px;padding-bottom:28px}
+h1{font:200 clamp(64px,8vw,104px)/.9 Sora,sans-serif;letter-spacing:-.04em;margin:0 0 14px;color:var(--lit)}
+.lede{font-size:17px;margin:0 0 18px;color:var(--ink)}
+.hint{font-size:14px;color:var(--mute);margin:0 0 20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer}
+.buy{min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--led);color:var(--ledInk,#08090b);font-weight:600;font-size:16px}
+.ghost{min-height:48px;padding:0 18px;border:1px solid #2a2e36;border-radius:999px;background:transparent;color:var(--ink);font-size:15px}
+.ghost:hover{border-color:#4a505c}
+button:focus-visible{outline:2px solid var(--led);outline-offset:3px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0;min-height:20px}
+.ctrl{grid-area:ctrl;align-self:end;justify-self:end;padding-bottom:28px;display:grid;gap:14px;width:min(300px,100%)}
+.grp{display:grid;gap:8px}
+.grp p{margin:0;font-size:13px;color:var(--mute)}
+.grp p b{color:var(--ink);font-weight:500}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:var(--c);box-shadow:inset 0 0 0 3px var(--bg);padding:0}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.pick{position:relative;display:block;width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:conic-gradient(#f33,#fd2,#3e6,#2cf,#46f,#e3e,#f33);box-shadow:inset 0 0 0 3px var(--bg);cursor:pointer}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
+.pick.on{border-color:var(--ink)}
+.pick:focus-within{outline:2px solid var(--led);outline-offset:3px}
+.specs{grid-area:spec;display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px 24px;border-top:1px solid var(--line);padding:16px 0 22px;background:linear-gradient(transparent,var(--bg) 40%)}
+.specs div{font-size:13px;color:var(--mute)}
+.specs b{display:block;font:600 15px/1.3 Inter,sans-serif;color:var(--ink);white-space:nowrap}
+.sample{font-size:13px;color:#5d626c;margin:0;grid-column:1/-1}
+.mrow{display:none;gap:10px;flex-wrap:wrap}
+/* touch: buttons for what a keyboard does with Q, E and space, and phone tilt */
+.move{display:none}
+.move .row{gap:8px}
+.move button{min-height:44px;padding:0 14px;font-size:14px}
+.move button[aria-pressed=true]{border-color:var(--led);color:var(--led)}
+.move .note{margin:2px 0 0;min-height:0}
+@media(hover:none){.move{display:grid}nav a{padding:10px 0}button{-webkit-tap-highlight-color:transparent}}
+@media(max-width:900px),(max-height:520px){
+.hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto;grid-template-areas:"nav" "copy" "gap" "ctrl" "spec";min-height:0}
+#stage{position:relative;inset:auto;grid-area:gap;height:58svh;min-height:340px;margin:0 calc(-1 * max(4vw,16px));touch-action:pan-y}
+#glow,#wait{top:50%}
+.copy{padding-bottom:0;max-width:none}
+h1{font-size:64px;margin-bottom:8px}
+.lede{margin-bottom:8px;font-size:16px}
+.hint{margin:0}
+.copy .row{display:none}
+.ctrl{justify-self:stretch;width:auto;padding-bottom:20px}
+.ctrl .mrow{display:flex}
+nav .links{gap:16px}
+}
+</style>
+</head>
+<body>
+<main class="hero">
+  <nav aria-label="Main">
+    <span class="mark">Nia</span>
+    <div class="links"><a href="#gl">The pendant</a><a href="#specs">Specs</a><a href="#order">Order</a></div>
+  </nav>
+  <div id="stage">
+    <div id="glow"></div>
+    <p id="wait">Loading the pendant…</p>
+    <canvas id="gl" tabindex="0" aria-label="3D model of the Nia pendant. Grab the middle to carry it anywhere and let go to drop it, grab the rim to tilt it, drag beside it or use the arrow keys to turn it, Q and E to tilt it, space to shake it."></canvas>
+  </div>
+  <section class="copy">
+    <h1>Nia</h1>
+    <p class="lede">A pendant with 216 LEDs that flow like liquid as you move. In brass, silver or greyish black, designed from the circuit board up.</p>
+    <p class="hint" id="hint">Grab the middle of the pendant to carry it anywhere, then let go to drop it. Grab its rim to tilt it, or drag beside it to turn it.</p>
+    <div class="row">
+      <button class="buy" id="order">Order Nia</button>
+      <button class="ghost" id="replay">Replay start-up</button>
+    </div>
+    <p class="note" id="note" aria-live="polite"></p>
+  </section>
+  <section class="ctrl" aria-label="Customise">
+    <div class="grp"><p>Case: <b id="caseName">Brass</b></p><div class="sw" id="caseSw"></div></div>
+    <div class="grp"><p>Light: <b id="ledName">White</b></p><div class="sw" id="ledSw"></div></div>
+    <div class="grp move"><p>Move it</p><div class="row"><button class="ghost" id="tiltL" aria-label="Tilt left">↺ Tilt</button><button class="ghost" id="tiltR" aria-label="Tilt right">Tilt ↻</button><button class="ghost" id="tossB">Toss</button><button class="ghost" id="shakeB">Shake</button><button class="ghost" id="motionB" aria-pressed="false">Tilt with phone</button></div><p class="note" id="moveNote" aria-live="polite"></p></div>
+    <div class="mrow"><button class="buy" id="order2">Order Nia</button><button class="ghost" id="replay2">Replay start-up</button></div>
+  </section>
+  <section class="specs" id="specs" aria-label="Specs">
+    <div><b>216 LEDs</b>in a 30 mm circle</div>
+    <div><b id="caseSpec">Brass case</b>with a glass watch-glass</div>
+    <div><b>BMA400</b>accelerometer</div>
+    <div><b>RP2354</b>microcontroller</div>
+    <div><b>LiR2450</b>rechargeable, USB-C</div>
+  </section>
+</main>
+<!-- three.js r147, vendored so the site does not depend on a CDN -->
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/GLTFLoader.js"></script>
+<script src="vendor/three/RoomEnvironment.js"></script>
+<script>
+{
+/* LED centres in mm, taken from the CAD (USB-C at the bottom) */
+const LEDMM=[[-0.99,14.04],[0.94,14.04],[2.87,14.04],[4.8,14.04],[-6.76,14.03],[-4.84,14.03],[-2.91,14.03],[6.73,14.03],[-0.98,12.17],[0.95,12.17],[2.88,12.17],[4.81,12.17],[8.69,12.17],[-8.65,12.16],[-6.75,12.16],[-4.83,12.16],[-2.9,12.16],[6.74,12.16],[-0.99,10.32],[0.94,10.32],[2.87,10.32],[4.8,10.32],[8.68,10.32],[10.63,10.32],[-8.66,10.31],[-6.76,10.31],[-4.84,10.31],[-2.91,10.31],[6.73,10.31],[-10.54,10.3],[12.58,8.45],[-0.98,8.45],[0.95,8.45],[2.88,8.45],[4.81,8.45],[8.69,8.45],[10.64,8.45],[-8.65,8.44],[-6.75,8.44],[-4.83,8.44],[-2.9,8.44],[6.74,8.44],[-12.43,8.44],[-10.55,8.44],[12.57,6.6],[14.49,6.6],[-0.99,6.6],[0.94,6.6],[2.87,6.6],[4.8,6.6],[8.68,6.6],[10.63,6.6],[-10.56,6.59],[-8.66,6.59],[-6.76,6.59],[-4.84,6.59],[-2.91,6.59],[6.73,6.59],[-14.39,6.58],[-12.46,6.58],[12.58,4.73],[14.51,4.73],[-0.98,4.73],[0.95,4.73],[2.88,4.73],[4.81,4.73],[8.69,4.73],[10.64,4.73],[-8.65,4.72],[-6.75,4.72],[-4.83,4.72],[-2.9,4.72],[6.74,4.72],[-14.33,4.72],[-12.44,4.7],[-10.55,4.7],[12.56,2.88],[14.48,2.88],[-12.45,2.88],[-1.0,2.88],[0.93,2.88],[2.86,2.88],[4.79,2.88],[8.67,2.88],[10.62,2.88],[-14.37,2.87],[-10.56,2.87],[-8.67,2.87],[-6.77,2.87],[-4.85,2.87],[-2.92,2.87],[6.72,2.87],[12.57,1.01],[14.5,1.01],[-0.99,1.01],[0.94,1.01],[2.87,1.01],[4.8,1.01],[8.68,1.01],[10.63,1.01],[-8.66,1.0],[-6.76,1.0],[-4.83,1.0],[-2.91,1.0],[6.73,1.0],[-10.57,1.0],[-14.38,0.99],[-12.46,0.99],[12.55,-0.84],[14.47,-0.84],[-14.4,-0.84],[-10.58,-0.84],[-1.01,-0.84],[0.92,-0.84],[2.85,-0.84],[4.78,-0.84],[8.66,-0.84],[10.61,-0.84],[-12.47,-0.85],[-8.68,-0.85],[-6.78,-0.85],[-4.86,-0.85],[-2.93,-0.85],[6.71,-0.85],[12.56,-2.71],[14.49,-2.71],[-1.0,-2.71],[0.93,-2.71],[2.86,-2.71],[4.79,-2.71],[8.67,-2.71],[10.62,-2.71],[-8.67,-2.72],[-6.77,-2.72],[-4.84,-2.72],[-2.92,-2.72],[6.72,-2.72],[-14.4,-2.72],[-12.48,-2.72],[-10.59,-2.72],[12.54,-4.56],[14.46,-4.56],[-12.49,-4.56],[-1.02,-4.56],[0.91,-4.56],[2.84,-4.56],[4.77,-4.56],[8.65,-4.56],[10.6,-4.56],[-14.38,-4.57],[-10.59,-4.57],[-8.69,-4.57],[-6.79,-4.57],[-4.87,-4.57],[-2.94,-4.57],[6.7,-4.57],[12.54,-6.43],[14.47,-6.43],[-1.02,-6.43],[0.91,-6.43],[2.84,-6.43],[4.77,-6.43],[8.65,-6.43],[10.6,-6.43],[-10.59,-6.43],[-14.38,-6.44],[-8.69,-6.44],[-6.79,-6.44],[-4.87,-6.44],[-2.94,-6.44],[6.7,-6.44],[-12.47,-6.45],[12.52,-8.28],[-12.5,-8.28],[-1.04,-8.28],[0.93,-8.28],[2.82,-8.28],[4.75,-8.28],[8.63,-8.28],[10.58,-8.28],[-10.61,-8.29],[-8.71,-8.29],[-6.81,-8.29],[-4.89,-8.29],[-2.96,-8.29],[6.68,-8.29],[-1.04,-10.15],[0.89,-10.15],[2.82,-10.15],[4.75,-10.15],[8.63,-10.15],[10.58,-10.15],[-8.71,-10.16],[-6.81,-10.16],[-4.88,-10.16],[-2.96,-10.16],[6.68,-10.16],[-10.6,-10.17],[-1.06,-12.0],[0.87,-12.0],[2.8,-12.0],[4.73,-12.0],[8.61,-12.0],[-8.73,-12.01],[-6.83,-12.01],[-4.91,-12.01],[-2.98,-12.01],[6.66,-12.01],[-1.06,-13.87],[0.87,-13.87],[2.8,-13.87],[4.73,-13.87],[-6.83,-13.88],[-4.91,-13.88],[-2.98,-13.88],[6.66,-13.88]];
+const CASES=[{n:'Brass',c:'#b8913f',col:[.78,.55,.2],r:.3},{n:'Silver',c:'#c9ccd1',col:[.62,.63,.65],r:.3},{n:'Greyish black',c:'#3b3d41',col:[.1,.1,.105],r:.4}];
+const LEDS=[{n:'White',c:'#ffffff',p:[.05,.05,.05]},{n:'Ice',c:'#3fc4ff',p:[.05,.05,.05]},{n:'Ember',c:'#ff9a1f',p:[.05,.05,.05]},{n:'Mint',c:'#2dff98',p:[.05,.05,.05]},{n:'Rose',c:'#ff4f9e',p:[.05,.05,.05]}];
+const $=id=>document.getElementById(id);
+const stage=$('stage'),cv=$('gl'),glowEl=$('glow'),root=document.documentElement,wait=$('wait');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch=matchMedia('(hover: none)').matches;
+const narrowQ=matchMedia('(max-width:900px),(max-height:520px)'),narrow=()=>narrowQ.matches;
+if(touch)$('hint').textContent='Hold the middle of the pendant to carry it, then let go to drop it. Hold its rim and circle to tilt it, or swipe sideways beside it to turn it. Double-tap to shake.';
+
+const PITCH=1.9,L=LEDMM.map(([x,y])=>({mx:x,my:y,x:x/PITCH,y:y/PITCH,d:Math.hypot(x,y)/PITCH,b:0}));
+const RMAX=Math.max(...L.map(l=>l.d));
+let ledHex=LEDS[0].c,ledIdx=0;
+
+function swatches(el,list,cur,on){el.innerHTML=list.map((o,i)=>`<button style="--c:${o.c}" aria-label="${o.n}" aria-pressed="${i===cur}" data-i="${i}"></button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));on(+b.dataset.i)})}
+
+if(!window.THREE||!THREE.GLTFLoader){wait.textContent='The 3D viewer could not load. Check your connection and reload.'}
+else{
+let renderer=null;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){}
+if(!renderer){wait.textContent='This page needs WebGL to show the 3D pendant.'}
+else{
+/* phones: a lower pixel ratio keeps the glass and lighting smooth */
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,touch?1.5:2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=.95;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,.05,50);
+const lin=(r,g,b)=>new THREE.Color().setRGB(r,g,b);
+
+/* studio reflections for the brass and glass */
+const pm=new THREE.PMREMGenerator(renderer);
+if(THREE.RoomEnvironment){scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.035).texture}
+else{const env=document.createElement('canvas');env.width=512;env.height=256;const g=env.getContext('2d');g.fillStyle='#08080a';g.fillRect(0,0,512,256);
+ for(const [x,y,w,h,a] of [[60,40,140,40,1],[300,30,160,30,.8],[200,200,120,24,.25]]){g.fillStyle=`rgba(255,255,255,${a})`;g.fillRect(x,y,w,h)}
+ const t=new THREE.CanvasTexture(env);t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;scene.environment=pm.fromEquirectangular(t).texture}
+pm.dispose();
+const rim=new THREE.DirectionalLight(0xbfcfff,.6);rim.position.set(-3,2,-2);scene.add(rim);
+
+/* materials (colours given in linear values) */
+const brass=new THREE.MeshPhysicalMaterial({color:lin(.78,.55,.2),metalness:1,roughness:.3,envMapIntensity:.7});
+const brassSoft=brass.clone();brassSoft.roughness=.4;
+const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.07,transmission:1,ior:1.52,thickness:2,
+ specularIntensity:.3,attenuationColor:lin(.9,.97,.96),attenuationDistance:1.5,envMapIntensity:.35,depthWrite:false});
+const pcbMat=new THREE.MeshPhysicalMaterial({color:lin(.006,.007,.008),roughness:.5,metalness:0,clearcoat:.7,clearcoatRoughness:.3});
+const chipMat=new THREE.MeshStandardMaterial({color:lin(.012,.012,.012),roughness:.55});
+const tinMat=new THREE.MeshStandardMaterial({color:lin(.75,.75,.74),metalness:1,roughness:.28});
+
+/* pivot at the loop; the pendant hangs below it. The model is in mm, scaled so the case radius is 1 */
+const SC=1/19.5,RINGY=19.5+2.2+.55-.4,PIVMM=RINGY-1.65+.9,PIV=PIVMM*SC;
+/* holder: what your hand moves when you grab the pendant; it carries the cord and the pivot */
+const holder=new THREE.Group();scene.add(holder);
+const pivot=new THREE.Group();pivot.position.y=PIV;pivot.rotation.order='YXZ';holder.add(pivot);
+const model=new THREE.Group();model.scale.setScalar(SC);model.position.y=-PIV;model.position.z=1.5*SC;pivot.add(model);
+
+const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.55,24,56),brass);ring.position.set(0,RINGY,-1.5);ring.rotation.y=Math.PI/2;model.add(ring);
+const solder=new THREE.Mesh(new THREE.SphereGeometry(.7,20,12),brass);solder.scale.set(1,.45,1);solder.position.set(0,19.45,-1.5);model.add(solder);
+
+/* black PCB top: soldermask over the matrix traces */
+const pc=document.createElement('canvas');pc.width=pc.height=1024;
+{const g=pc.getContext('2d'),k=512/17.2;g.fillStyle='#808080';g.fillRect(0,0,1024,1024);
+ g.strokeStyle='#9a9a9a';g.lineWidth=2.2;
+ const rows=[...new Set(L.map(l=>l.my.toFixed(1)))].map(Number),cols=[...new Set(L.map(l=>l.mx.toFixed(0)))].map(Number);
+ for(const y of rows){const xs=L.filter(l=>Math.abs(l.my-y)<.3).map(l=>l.mx);g.beginPath();g.moveTo(512+(Math.min(...xs)-.6)*k,512-(y-.55)*k);g.lineTo(512+(Math.max(...xs)+.6)*k,512-(y-.55)*k);g.stroke()}
+ for(const l of L){g.beginPath();g.moveTo(512+(l.mx+.5)*k,512-l.my*k);g.lineTo(512+(l.mx+.5)*k,512-(l.my-.55)*k);g.stroke();
+  g.fillStyle='#b0b0b0';g.beginPath();g.arc(512+(l.mx-.75)*k,512-(l.my+.6)*k,3.2,0,7);g.fill()}
+ g.strokeStyle='#909090';g.lineWidth=3;g.beginPath();g.arc(512,512,16.6*k,0,7);g.stroke()}
+const pcbTex=new THREE.CanvasTexture(pc);
+const pcbTop=new THREE.Mesh(new THREE.CircleGeometry(17.15,128),new THREE.MeshPhysicalMaterial({color:lin(.006,.007,.008),roughness:.48,clearcoat:.7,clearcoatRoughness:.28,bumpMap:pcbTex,bumpScale:.02}));
+pcbTop.position.z=1.52;
+
+/* 0402 LEDs: package, tinned ends and the emitting top, one instance each */
+const N=L.length,m4=new THREE.Matrix4();
+const bodyM=new THREE.InstancedMesh(new THREE.BoxGeometry(.66,.5,.42),new THREE.MeshStandardMaterial({color:lin(.16,.16,.15),roughness:.55}),N);
+const endM=new THREE.InstancedMesh(new THREE.BoxGeometry(.17,.5,.47),tinMat,N*2);
+const topG=new THREE.BoxGeometry(.62,.42,.08);
+const aB=new THREE.InstancedBufferAttribute(new Float32Array(N),1);topG.setAttribute('aB',aB);
+const uLed={value:new THREE.Color(ledHex).convertSRGBToLinear()};
+const topMat=new THREE.MeshStandardMaterial({color:lin(...LEDS[0].p),roughness:.35});topMat.toneMapped=false;
+topMat.onBeforeCompile=s=>{s.uniforms.uLed=uLed;
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aB;\nvarying float vB;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=aB;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vB;\nuniform vec3 uLed;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=1.0-vB;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uLed*pow(vB,.7);')};
+const topM=new THREE.InstancedMesh(topG,topMat,N);
+L.forEach((l,i)=>{m4.makeTranslation(l.mx,l.my,1.81);bodyM.setMatrixAt(i,m4);m4.makeTranslation(l.mx,l.my,2.06);topM.setMatrixAt(i,m4);
+ m4.makeTranslation(l.mx-.415,l.my,1.835);endM.setMatrixAt(i*2,m4);m4.makeTranslation(l.mx+.415,l.my,1.835);endM.setMatrixAt(i*2+1,m4)});
+
+/* a tight halo on each LED, so every one reads as its own point of light */
+const hp=new Float32Array(N*3);L.forEach((l,i)=>{hp[i*3]=l.mx;hp[i*3+1]=l.my;hp[i*3+2]=2.2});
+const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.BufferAttribute(hp,3));
+const hB=new THREE.BufferAttribute(new Float32Array(N),1);hg.setAttribute('aB',hB);
+const hmat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ uniforms:{uCol:{value:new THREE.Color(ledHex)},uScale:{value:600}},
+ vertexShader:`attribute float aB;uniform float uScale;varying float vB;varying float vF;
+ void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*vec3(0.,0.,1.));
+ vF=smoothstep(.05,.5,dot(n,normalize(-mv.xyz)));vB=aB;gl_PointSize=${(3*SC).toFixed(4)}*uScale/(-mv.z);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform vec3 uCol;varying float vB;varying float vF;
+ void main(){vec2 c=gl_PointCoord-.5;float d=dot(c,c);float a=exp(-d*22.)*vB*vF;if(a<.004)discard;gl_FragColor=vec4(uCol,a);}`});
+const halos=new THREE.Points(hg,hmat);
+const under=new THREE.PointLight(0xffffff,0,8,2);under.position.set(0,0,3.2);
+const spill=new THREE.PointLight(0xffffff,0,1.6,2);spill.position.set(0,0,12);
+
+/* paracord: one cord through the loop, both ends rising out of frame */
+const pcC=document.createElement('canvas');pcC.width=128;pcC.height=128;
+{const g=pcC.getContext('2d');g.fillStyle='#262628';g.fillRect(0,0,128,128);
+ for(let c=0;c<4;c++)for(let r=-1;r<5;r++){const x=c*32+16,y=r*32+(c%2?16:0);g.save();g.translate(x,y);g.rotate(c%2?.6:-.6);
+  const gr=g.createLinearGradient(0,-9,0,9);gr.addColorStop(0,'#1a1a1c');gr.addColorStop(.5,'#4a4a4f');gr.addColorStop(1,'#1a1a1c');
+  g.fillStyle=gr;g.beginPath();g.ellipse(0,0,18,9,0,0,7);g.fill();g.restore()}}
+const cordTex=new THREE.CanvasTexture(pcC);cordTex.wrapS=cordTex.wrapT=THREE.RepeatWrapping;cordTex.encoding=THREE.sRGBEncoding;
+const cordBump=new THREE.CanvasTexture(pcC);cordBump.wrapS=cordBump.wrapT=THREE.RepeatWrapping;
+const cpts=[[-34,150],[-20,80],[-9,30],[-4.2,9],[-2.2,2.4],[0,0],[2.2,2.4],[4.2,9],[9,30],[20,80],[34,150]].map(([x,y])=>new THREE.Vector3(x*SC,y*SC,0));
+const curve=new THREE.CatmullRomCurve3(cpts,false,'centripetal');
+const cordLen=curve.getLength()/SC;
+cordTex.repeat.set(cordLen/2.4,1);cordBump.repeat.copy(cordTex.repeat);
+const cord=new THREE.Mesh(new THREE.TubeGeometry(curve,600,.9*SC,14,false),new THREE.MeshPhysicalMaterial({map:cordTex,bumpMap:cordBump,bumpScale:.004,roughness:.85,sheen:1,sheenRoughness:.6,sheenColor:new THREE.Color(.35,.35,.37),envMapIntensity:.5}));
+cord.position.set(0,PIV,0);holder.add(cord);
+
+
+function setLedHex(hex,name,p){ledHex=hex;uLed.value.set(hex).convertSRGBToLinear();hmat.uniforms.uCol.value.set(hex);
+ under.color.set(hex);spill.color.set(hex);topMat.color.copy(lin(...p));root.style.setProperty('--led',hex);$('ledName').textContent=name;
+ const c=new THREE.Color(hex);root.style.setProperty('--ledInk',.2126*c.r+.7152*c.g+.0722*c.b<.45?'#fff':'#08090b')}
+function setLed(i){ledIdx=i;setLedHex(LEDS[i].c,LEDS[i].n,LEDS[i].p)}
+swatches($('ledSw'),LEDS,0,i=>{pick.classList.remove('on');setLed(i);slosh(4)});
+/* any colour from the system colour picker */
+const pick=document.createElement('label');pick.className='pick';pick.title='Pick any colour';
+pick.innerHTML='<input type="color" value="#ff6a3d" aria-label="Pick any light colour">';$('ledSw').append(pick);
+const pickIn=pick.querySelector('input');
+pickIn.addEventListener('input',()=>{$('ledSw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));pick.classList.add('on');
+ setLedHex(pickIn.value,'Custom '+pickIn.value.toUpperCase(),[.05,.05,.05])});
+pickIn.addEventListener('change',()=>slosh(4));
+function setCase(i){const c=CASES[i];brass.color.copy(lin(...c.col));brass.roughness=c.r;brassSoft.color.copy(brass.color);brassSoft.roughness=c.r+.1;
+ $('caseName').textContent=c.n;$('caseSpec').textContent=c.n+' case'}
+swatches($('caseSw'),CASES,0,i=>{setCase(i);slosh(3)});
+setLed(0);
+
+let ready=false;
+/* the CAD model, converted to binary glTF (see cad/build_glb.py) */
+function onModel(gltf){
+ const mats={casing:brass,cover:brassSoft,glass:glass,pcb:pcbMat,usb:tinMat,chips:chipMat,pins:tinMat};
+ gltf.scene.traverse(o=>{if(o.isMesh){const k=Object.keys(mats).find(n=>o.name.startsWith(n)||(o.parent&&o.parent.name.startsWith(n)));o.material=mats[k]||chipMat;if(k==='glass')o.renderOrder=2}});
+ model.add(gltf.scene,pcbTop,bodyM,endM,topM,halos,under,spill);
+ wait.remove();ready=true;boot=performance.now()+(reduce?-5000:600)}
+const failed=()=>{wait.textContent='The pendant model could not load. Reload to try again.'};
+(async()=>{try{
+ const res=await fetch('assets/nia.glb');if(!res.ok)throw new Error(res.status);
+ const total=+res.headers.get('content-length')||0,rd=res.body.getReader(),parts=[];let got=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+  wait.textContent=total&&total>=got?`Loading the pendant… ${Math.round(got/total*100)}%`:`Loading the pendant… ${(got/1048576).toFixed(1)} MB`}
+ const buf=await new Blob(parts).arrayBuffer();
+ new THREE.GLTFLoader().parse(buf,'',onModel,failed)}catch(e){failed()}})();
+
+/* fluid: position-based particles inside the LED circle, in LED-pitch units */
+const NP=100,RP=RMAX+.15,P=[];
+for(let i=0;i<NP;i++){const a=i*2.39996,r=Math.sqrt((i+.5)/NP)*5.6;const x=Math.cos(a)*r,y=Math.sin(a)*r-2.4;P.push({x,y,px:x,py:y})}
+const H=1.12,H2=H*H;
+function step(gx,gy,dt){
+ for(const p of P){const vx=(p.x-p.px)*.992,vy=(p.y-p.py)*.992;p.px=p.x;p.py=p.y;p.x+=vx+gx*dt*dt;p.y+=vy+gy*dt*dt}
+ for(let it=0;it<2;it++){
+  for(let i=0;i<NP;i++){const a=P[i];for(let j=i+1;j<NP;j++){const b=P[j];const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
+   if(d2<H2&&d2>1e-6){const d=Math.sqrt(d2),c=(H-d)/d*.25;a.x-=dx*c;a.y-=dy*c;b.x+=dx*c;b.y+=dy*c}}}
+  for(const p of P){const r=Math.hypot(p.x,p.y);if(r>RP){p.x*=RP/r;p.y*=RP/r}}}}
+function slosh(k){for(const p of P){p.px-=(Math.random()-.5)*k*.08;p.py-=(Math.random()-.5)*k*.08}}
+function spin(da){const c=Math.cos(da),s=Math.sin(da);for(const p of P){let x=p.x,y=p.y;p.x=x*c-y*s;p.y=x*s+y*c;x=p.px;y=p.py;p.px=x*c-y*s;p.py=x*s+y*c}}
+
+/* motion: yaw/pitch/roll on springs, so the pendant swings back and the fluid sloshes */
+const st={y:0,x:0,z:0,vy:0,vx:0,vz:0},tg={y:0,x:0,z:0};
+let drag=null,tilt=null,boot=Infinity,carry=null,holdTilt=0;
+/* hand: where you hold the pendant (x,y in scene units), on a spring so it follows smoothly */
+const hand={x:0,y:0,vx:0,vy:0,tx:0,ty:0,ax:0,ay:0};
+const tnH=()=>Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+const upp=()=>2*camera.position.z*tnH()/(cv.clientHeight||1);
+/* where on the pendant you pressed: the middle carries it, the rim tilts it */
+function hit(e){if(!ready)return null;const r=cv.getBoundingClientRect();ctr.set(0,0,0);model.localToWorld(ctr);ctr.project(camera);
+ const cx=r.left+(ctr.x+1)/2*r.width,cy=r.top+(1-ctr.y)/2*r.height,d=Math.hypot(e.clientX-cx,e.clientY-cy)*upp();
+ return d<.7?{k:'c',cx,cy}:d<1.3?{k:'r',cx,cy}:null}
+function limits(){const hh=camera.position.z*tnH(),hw=hh*camera.aspect;return {x:Math.max(0,hw-.6),y:Math.max(0,hh-.6)}}
+const clamp=(v,a)=>Math.max(-a,Math.min(a,v));
+let twist=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
+ const h=!e.shiftKey&&e.button===0?hit(e):null;
+ if(h&&h.k==='c'){carry={x:e.clientX,y:e.clientY,ox:hand.x,oy:hand.y};cv.style.cursor='grabbing'}
+ else if(h){twist={cx:h.cx,cy:h.cy,a:Math.atan2(-(e.clientY-h.cy),e.clientX-h.cx),t:performance.now()};st.vz=0;cv.style.cursor='grabbing'}
+ else drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointermove',e=>{
+ if(carry){const u=upp(),lm=limits();hand.tx=clamp(carry.ox+(e.clientX-carry.x)*u,lm.x);hand.ty=clamp(carry.oy-(e.clientY-carry.y)*u,lm.y)}
+ else if(twist){const a=Math.atan2(-(e.clientY-twist.cy),e.clientX-twist.cx),now=performance.now();let da=a-twist.a;
+  da-=Math.round(da/(2*Math.PI))*2*Math.PI;twist.a=a;st.z+=da;
+  st.vz=clamp(st.vz*.5+.5*da/Math.max(.008,(now-twist.t)/1000),14);twist.t=now}
+ else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  st.y+=dx*.012;st.x=Math.max(-1.3,Math.min(1.3,st.x+dy*.01));st.vy=dx*.7;st.vx=dy*.6}
+ else if(e.pointerType==='mouse'){const h=hit(e);cv.style.cursor=h?(h.k==='c'?'grab':'alias'):'ew-resize'}});
+const end=()=>{drag=null;cv.style.cursor='';
+ if(carry){carry=null;hand.tx=0;hand.ty=0}
+  if(twist){if(performance.now()-twist.t>120)st.vz=0;twist=null;const n=Math.round(st.z/(2*Math.PI));st.z-=n*2*Math.PI;prevZ-=n*2*Math.PI}};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+/* on phones a vertical swipe beside the pendant scrolls the page; a touch that starts on the
+   pendant (pointerdown runs first and sets carry or twist) holds it instead of scrolling */
+cv.addEventListener('touchstart',e=>{if(carry||twist)e.preventDefault()},{passive:false});
+cv.addEventListener('touchmove',e=>{if(carry||twist)e.preventDefault()},{passive:false});
+/* scroll while holding it to tilt it */
+cv.addEventListener('wheel',e=>{if(!carry)return;e.preventDefault();holdTilt=clamp(holdTilt+e.deltaY*.0025,1.1)},{passive:false});
+cv.addEventListener('dblclick',()=>shake());
+let lastTap=0;cv.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const t=performance.now();if(t-lastTap<300)shake();lastTap=t});
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];
+ if(k){st.vy+=k[0];st.vx+=k[1];e.preventDefault()}
+ else if(e.key==='q'||e.key==='e'){st.vz+=e.key==='q'?3:-3;e.preventDefault()}else if(e.key===' '){shake();e.preventDefault()}});
+function shake(){st.vz+=(Math.random()<.5?-1:1)*4;st.vx+=2;slosh(12)}
+/* phone tilt: works where the browser allows motion sensors (not inside every embedded viewer) */
+/* phone tilt: off until "Tilt with phone" is pressed, then the pendant follows how the phone tilts
+   from the way it was held at that moment (where the browser shares motion sensors) */
+let motionOn=false,base=null;const motionB=$('motionB'),moveNote=$('moveNote');
+addEventListener('deviceorientation',e=>{if(!motionOn||e.beta==null)return;const g=e.gamma||0;if(!base)base={b:e.beta,g};
+ tilt={x:clamp((e.beta-base.b)*Math.PI/180,.8),z:clamp(-(g-base.g)*Math.PI/180,.9)}});
+function setMotion(on){motionOn=on;base=null;tilt=null;motionB.setAttribute('aria-pressed',on);motionB.textContent=on?'Phone tilt on':'Tilt with phone'}
+motionB.onclick=async()=>{moveNote.textContent='';if(motionOn){setMotion(false);return}
+ const D=window.DeviceOrientationEvent;
+ try{if(!D)throw 0;if(D.requestPermission&&await D.requestPermission()!=='granted'){moveNote.textContent='Motion access was turned down. Drag the pendant instead.';return}}
+ catch(e){moveNote.textContent='This browser doesn’t share motion sensors with web pages.';return}
+ setMotion(true);setTimeout(()=>{if(motionOn&&!base){setMotion(false);moveNote.textContent='No motion data came through. It needs a phone and an https page.'}},1500)};
+
+const replay=()=>{if(!ready)return;boot=performance.now()+400;L.forEach(l=>l.b=0);slosh(6)};
+$('replay').onclick=replay;$('replay2').onclick=replay;
+/* touch versions of Q, E and space, plus a toss: throw it up and let the cord catch it */
+$('tiltL').onclick=()=>{st.vz+=3};$('tiltR').onclick=()=>{st.vz-=3};$('shakeB').onclick=()=>shake();
+$('tossB').onclick=()=>{if(!ready||carry)return;hand.vy=Math.sqrt(2*G*limits().y*.6);hand.vx=(Math.random()-.5)*2;slosh(4)};
+$('order').onclick=()=>{$('note').textContent='Checkout isn’t connected in this prototype.'};
+$('order2').onclick=()=>{const b=$('order2');b.textContent='Checkout not connected yet';setTimeout(()=>b.textContent='Order Nia',2200)};
+document.querySelector('a[href="#order"]').addEventListener('click',e=>{e.preventDefault();hero.scrollTop=0;(narrow()?$('order2'):$('order')).focus({preventScroll:true});show((narrow()?$('order2'):$('order')))});
+/* in-page links scroll the page itself. A plain jump would scroll the hero box instead: its
+   overflow is hidden, so the page slid up with no way to scroll back and looked stuck. */
+const hero=document.querySelector('.hero');
+function show(t){const r=t.getBoundingClientRect();if(r.top>=0&&r.bottom<=innerHeight)return;
+ scrollTo({top:Math.max(0,scrollY+r.top-12),behavior:reduce?'auto':'smooth'})}
+hero.addEventListener('scroll',()=>{if(hero.scrollTop||hero.scrollLeft){hero.scrollTop=0;hero.scrollLeft=0}});
+document.querySelectorAll('nav a[href="#gl"],nav a[href="#specs"]').forEach(a=>a.addEventListener('click',e=>{
+ const t=document.querySelector(a.getAttribute('href'));if(!t)return;e.preventDefault();hero.scrollTop=0;
+ if(t.id==='specs'){t.tabIndex=-1}t.focus({preventScroll:true});show(t.id==='gl'?stage:t)}));
+
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;
+ const tn=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),fit=2.9/tn;let dist=Math.max(fit,fit*1.05/camera.aspect)*(narrow()?1.08:1.55);
+ if(!narrow()){/* keep the pendant clear of the copy on the left and the controls on the right */
+  const sr=stage.getBoundingClientRect(),cr=document.querySelector('.copy').getBoundingClientRect(),kr=document.querySelector('.ctrl').getBoundingClientRect();
+  const side=Math.max(cr.right-sr.left,sr.right-kr.left)+32,free=Math.max(w*.18,w-2*side);
+  dist=Math.max(dist,2.1*w/free/camera.aspect/tn)}
+ camera.position.set(0,0,dist);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+ hmat.uniforms.uScale.value=h*renderer.getPixelRatio()/tn}
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+if(document.fonts)document.fonts.ready.then(size);
+
+const qi=new THREE.Quaternion(),down=new THREE.Vector3(),acc={x:0,y:0},ctr=new THREE.Vector3(),h1=document.querySelector('h1');
+let last=performance.now(),frame=0,lum=0,prevZ=0,onScreen=true;
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{onScreen=es[es.length-1].isIntersecting}).observe(stage);
+const G=30,KF=70/G;/* scene gravity, and its scale to the fluid's units */
+function tick(now){
+ if(!onScreen||document.hidden){last=now;requestAnimationFrame(tick);return}
+ const dt=Math.min(.033,(now-last)/1000);last=now;frame++;const t=now/1000;
+ /* the hand: stiff while you hold it. Let go and it falls under gravity until the cord catches it,
+    then swings back to the middle. The fluid feels gravity minus this acceleration, so it floats while falling */
+ for(let k=0,h=dt/2;k<2;k++){
+  if(carry){hand.ax=(hand.tx-hand.x)*700-hand.vx*53;hand.ay=(hand.ty-hand.y)*700-hand.vy*53}
+  else{hand.ax=-hand.x*40-hand.vx*3.2;hand.ay=-G-hand.vy*.3;const rest=G/180;if(hand.y<rest)hand.ay+=(rest-hand.y)*180-hand.vy*6}
+  hand.vx+=hand.ax*h;hand.vy+=hand.ay*h;hand.x+=hand.vx*h;hand.y+=hand.vy*h}
+ holder.position.set(hand.x,hand.y,0);
+ const fa=Math.min(1,dt*18);acc.x+=(clamp(hand.ax,150)-acc.x)*fa;acc.y+=(clamp(hand.ay,150)-acc.y)*fa;
+ if(!carry)holdTilt*=Math.max(0,1-dt*4);
+ if(tilt){tg.x=tilt.x;tg.z=tilt.z;tg.y=0}
+ else{tg.z=carry?holdTilt:(reduce?0:.05*Math.sin(t*1.1));tg.x=carry?clamp(hand.vy*.05,.5):0;tg.y=0}
+ if(!drag){st.vy+=((tg.y-st.y)*9-st.vy*2.2)*dt;st.vx+=((tg.x-st.x)*14-st.vx*2.4)*dt}
+ if(!twist)st.vz+=((tg.z-st.z)*16-st.vz*1.6-acc.x*.2)*dt;
+ if(carry)st.vx+=(-acc.y*.02)*dt;
+ if(!drag){st.y+=st.vy*dt;st.x+=st.vx*dt}if(!twist)st.z+=st.vz*dt;
+ pivot.rotation.set(st.x,st.y,st.z);
+ /* gravity in the pendant's own frame */
+ pivot.updateMatrixWorld();qi.copy(pivot.quaternion).invert();
+ /* gravity minus the hand's acceleration, so carrying it sloshes the light */
+ down.set(-acc.x*KF,-70-acc.y*KF,0).applyQuaternion(qi);
+ const dz=st.z-prevZ;prevZ=st.z;spin(-dz*.85);
+ for(let s=0;s<3;s++)step(down.x,down.y,dt/3);
+ /* each LED from the fluid around it, masked by the start-up ripple */
+ const since=(now-boot)/1000;let sum=0;
+ for(let i=0;i<N;i++){const l=L[i];let w=0;
+  for(const p of P){const dx=p.x-l.x,dy=p.y-l.y,d2=dx*dx+dy*dy;if(d2<1.8)w+=1-d2/1.8}
+  let target=Math.min(1,w*.85);
+  const wake=since-l.d*.06;
+  if(wake<0)target=0;else{const f=Math.exp(-wake*3.2);target=Math.max(target*Math.min(1,wake*1.6),f)}
+  l.b+=(target-l.b)*.35;aB.array[i]=l.b;hB.array[i]=l.b;sum+=l.b}
+ aB.needsUpdate=true;hB.needsUpdate=true;
+ lum+=(Math.min(1,sum/N*2.1)-lum)*.1;
+ under.intensity=lum*1.3;spill.intensity=lum*1.4;
+ renderer.render(scene,camera);
+ if(frame%2===0&&ready){
+  ctr.set(0,0,0);model.localToWorld(ctr);ctr.project(camera);
+  const c=new THREE.Color(ledHex),r=Math.round(c.r*255),g=Math.round(c.g*255),b=Math.round(c.b*255);
+  glowEl.style.background=`radial-gradient(closest-side,rgba(${r},${g},${b},.2),rgba(${r},${g},${b},.06) 30%,rgba(${r},${g},${b},.02) 60%,transparent)`;
+  glowEl.style.opacity=lum.toFixed(3);
+  glowEl.style.left=((ctr.x+1)/2*100).toFixed(2)+'%';glowEl.style.top=((1-ctr.y)/2*100).toFixed(2)+'%';
+  const k=lum*.3,mix=(a,bb)=>Math.round(a+(bb-a)*k);
+  root.style.setProperty('--lit',`rgb(${mix(216,r)},${mix(219,g)},${mix(225,b)})`);
+  h1.style.textShadow=`0 0 ${Math.round(30+lum*30)}px rgba(${r},${g},${b},${(lum*.3).toFixed(2)})`}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+}}
+}
+</script>
+</body>
+</html>

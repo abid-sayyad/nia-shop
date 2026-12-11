@@ -1,0 +1,49 @@
+# /etc/caddy/Caddyfile  (port forwarding setup, only if you do NOT use the tunnel)
+# Caddy gets free certificates from Let's Encrypt by itself. Needs ports 80 and 443
+# forwarded from your router to the Pi, and DNS A records pointing at your public IP.
+# In /etc/sitedeploy/*.env set CHECK_MODE=direct.
+{
+	email you@example.com
+}
+
+(static_site) {
+	encode zstd gzip
+	try_files {path} {path}.html
+	file_server
+	@pages path / *.html */
+	header @pages Cache-Control "no-cache"
+	@files not path / *.html */
+	header @files Cache-Control "public, max-age=300"
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	log {
+		output file /var/log/caddy/{args[0]}.log {
+			roll_size 10MiB
+			roll_keep 5
+		}
+	}
+}
+
+shop.breaksnbuilds.space {
+	root * /srv/sites/shop/current
+	import static_site shop
+	@glb path *.glb
+	header @glb Content-Type model/gltf-binary
+}
+
+breaksnbuilds.space {
+	root * /srv/sites/blog/current
+	import static_site blog
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
+}
+
+www.breaksnbuilds.space {
+	redir https://breaksnbuilds.space{uri} permanent
+}
