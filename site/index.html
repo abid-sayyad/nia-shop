@@ -15,14 +15,15 @@
    COLOUR near-black ground in both themes, cool grey ink, the chosen LED colour as the only accent
    TYPE Sora light for the name, Inter for text
    LAYOUT laptop: pendant fills the screen centre, copy lower left, controls lower right; phone: name, pendant, controls, specs */
-:root{color-scheme:dark;--bg:#050608;--ink:#d8dbe1;--mute:#8b909a;--line:#1b1e24;--led:#fff1dc;--lit:#d8dbe1}
+:root{color-scheme:dark;--bg:#050608;--ink:#d8dbe1;--mute:#8b909a;--line:#1b1e24;--led:#fff1dc;--gold:#cda862;--lit:#d8dbe1}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .hero{pointer-events:none;position:relative;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"nav nav" "gap gap" "copy ctrl" "spec spec";padding:0 max(4vw,16px);overflow:hidden;overflow:clip}
-#stage{position:fixed;inset:0;z-index:0;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#glow{position:absolute;left:50%;top:45%;width:110vmax;height:110vmax;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
+#stage{position:fixed;inset:0;z-index:2;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#glow{position:fixed;z-index:0;left:50%;top:45%;width:110vmax;height:110vmax;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;outline:none}
 #gl:active{cursor:grabbing}
 #gl:focus-visible{box-shadow:inset 0 0 0 2px var(--led)}
@@ -30,7 +31,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 nav,.copy,.ctrl,.specs{position:relative;z-index:1;pointer-events:none}
 nav a,nav span,.copy>*,.ctrl>*,.specs>*{pointer-events:auto}
 nav{grid-area:nav;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
-.mark{font:600 20px/1 Sora,sans-serif;letter-spacing:-.02em;color:var(--lit)}
+.mark{display:flex;align-items:center;gap:12px;color:var(--gold)}
+.mark svg{display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1 svg{display:block;width:clamp(160px,17vw,236px);height:auto;color:var(--gold);overflow:visible}
 nav .links{display:flex;gap:22px;flex-wrap:wrap;font-size:14px}
 nav a{color:var(--mute);text-decoration:none}
 nav a:hover,nav a:focus-visible{color:var(--ink)}
@@ -70,6 +74,9 @@ button:focus-visible{outline:2px solid var(--led);outline-offset:3px}
 @media(hover:none){.move{display:grid}nav a{padding:10px 0}button{-webkit-tap-highlight-color:transparent}}
 /* the pendant stays on screen (fixed canvas) while the Inside section scrolls past and takes it apart */
 .gap{grid-area:gap}
+.magic{justify-self:start;max-width:100%;padding:9px 18px;border:1px solid #3a3020;border-radius:999px;background:rgba(5,6,8,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--gold);font-size:13px;letter-spacing:.04em;line-height:1.4;text-align:left;transition:opacity .4s}
+.magic.fade{opacity:0}
+.magic[hidden]{display:none}
 .inside{position:relative;z-index:1;pointer-events:none;padding:0 max(4vw,16px)}
 .step{min-height:100vh;display:flex;align-items:center}
 .card{pointer-events:auto;max-width:440px;background:rgba(5,6,8,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:24px 26px}
@@ -102,7 +109,8 @@ button:focus-visible{outline:2px solid var(--led);outline-offset:3px}
 .card h2{font-size:30px}
 #glow,#wait{top:50%}
 .copy{padding-bottom:0;max-width:none}
-h1{font-size:64px;margin-bottom:8px}
+h1{font-size:64px;margin-bottom:10px}
+h1 svg{width:150px}
 .lede{margin-bottom:8px;font-size:16px}
 .hint{margin:0}
 .copy .row{display:none}
@@ -113,19 +121,19 @@ nav .links{gap:16px}
 </style>
 </head>
 <body>
+<div id="glow"></div>
 <div id="stage">
-    <div id="glow"></div>
     <p id="wait">Loading the pendant…</p>
     <canvas id="gl" tabindex="0" aria-label="3D model of the Nia pendant. Grab the middle to carry it anywhere and let go to drop it, grab the rim to tilt it, drag beside it or use the arrow keys to turn it, Q and E to tilt it, space to shake it."></canvas>
   </div>
 <main class="hero">
   <nav aria-label="Main">
-    <span class="mark">Nia</span>
     <div class="links"><a href="#gl">The pendant</a><a href="#inside">Specs</a><a href="#order">Order</a></div>
+    <span class="mark" role="img" aria-label="Nia"><svg viewBox="0 0 40 52" width="34" height="44" aria-hidden="true"><path d="M16.6 1h6.8l-2 11.3h-2.8z" fill="currentColor"/><circle cx="20" cy="31" r="18.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 36.6C11 41.5 19.5 40.5 24.6 36.3 28.2 33.4 31.6 32.6 36.1 34.5A16.5 16.5 0 0 1 4.5 36.6z" fill="currentColor"/></svg></span>
   </nav>
   <div class="gap" aria-hidden="true"></div>
   <section class="copy">
-    <h1>Nia</h1>
+    <h1><span class="vh">Nia</span><svg viewBox="0 0 66 20" width="236" height="72" aria-hidden="true"><path d="M1.5 19.5V1.6L17.5 18.4V.5M31 .5v19M42 19.5 52.5 1.4 63 19.5" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linejoin="miter"/></svg></h1>
     <p class="lede">A pendant with 216 LEDs that flow like liquid as you move. In brass, silver or greyish black, designed from the circuit board up.</p>
     <p class="hint" id="hint">Grab the middle of the pendant to carry it anywhere, then let go to drop it. Grab its rim to tilt it, or drag beside it to turn it.</p>
     <div class="row">
@@ -135,6 +143,7 @@ nav .links{gap:16px}
     <p class="note" id="note" aria-live="polite"></p>
   </section>
   <section class="ctrl" aria-label="Customise">
+    <button class="magic" id="magic" type="button" aria-live="polite" hidden>Shake to see the magic</button>
     <div class="grp"><p>Case: <b id="caseName">Brass</b></p><div class="sw" id="caseSw"></div></div>
     <div class="grp"><p>Light: <b id="ledName">White</b></p><div class="sw" id="ledSw"></div></div>
     <div class="grp move"><p>Move it</p><div class="row"><button class="ghost" id="tiltL" aria-label="Tilt left">↺ Tilt</button><button class="ghost" id="tiltR" aria-label="Tilt right">Tilt ↻</button><button class="ghost" id="tossB">Toss</button><button class="ghost" id="shakeB">Shake</button><button class="ghost" id="motionB" aria-pressed="false">Tilt with phone</button></div><p class="note" id="moveNote" aria-live="polite"></p></div>
@@ -338,7 +347,7 @@ let ready=false;
 function onModel(gltf){
  const mats={casing:brass,cover:brassSoft,glass:glass,pcb:pcbMat,usb:tinMat,chips:chipMat,pins:tinMat};
  gltf.scene.traverse(o=>{if(o.isMesh){const k=Object.keys(mats).find(n=>o.name.startsWith(n)||(o.parent&&o.parent.name.startsWith(n)));o.material=mats[k]||chipMat;if(k==='glass')o.renderOrder=2}});
- model.add(gltf.scene,pcbTop,bodyM,endM,topM,halos,under,spill);
+ model.add(gltf.scene,pcbTop,bodyM,endM,topM,halos,under);/* no light in front of the glass: it made a white dot in the middle */
  /* exploded view: the case (with the loop and cord) stays put, the glass lifts off the front,
     the LED board and the back cover slide out of the back */
  model.updateMatrixWorld(true);
@@ -346,7 +355,7 @@ function onModel(gltf){
  part('glass').forEach(o=>gGlass.attach(o));
  [...part('pcb'),...part('chips'),...part('usb'),...part('pins'),pcbTop,bodyM,endM,topM,halos,under].forEach(o=>gBoard.attach(o));
  part('cover').forEach(o=>gCover.attach(o));
- wait.remove();ready=true;boot=performance.now()+(reduce?-5000:600)}
+ wait.remove();ready=true;magic.hidden=false;setTimeout(()=>{if(!heartOn)say(HOW)},3200);boot=performance.now()+(reduce?-5000:600)}
 const failed=()=>{wait.textContent='The pendant model could not load. Reload to try again.'};
 (async()=>{try{
  const res=await fetch('assets/nia.glb');if(!res.ok)throw new Error(res.status);
@@ -367,7 +376,20 @@ function step(gx,gy,dt){
    if(d2<H2&&d2>1e-6){const d=Math.sqrt(d2),c=(H-d)/d*.25;a.x-=dx*c;a.y-=dy*c;b.x+=dx*c;b.y+=dy*c}}}
   for(const p of P){const r=Math.hypot(p.x,p.y);if(r>RP){p.x*=RP/r;p.y*=RP/r}}}}
 function slosh(k){for(const p of P){p.px-=(Math.random()-.5)*k*.08;p.py-=(Math.random()-.5)*k*.08}}
-function spin(da){const c=Math.cos(da),s=Math.sin(da);for(const p of P){let x=p.x,y=p.y;p.x=x*c-y*s;p.y=x*s+y*c;x=p.px;y=p.py;p.px=x*c-y*s;p.py=x*s+y*c}}
+/* heart: a hard shake swaps the fluid for a little heart that bounces around inside the case
+   like a ball on the same gravity; another hard shake brings the fluid back */
+const HS=3.3,HR=HS*1.22,heart={x:0,y:0,px:0,py:0,a:0};let heartOn=false,hm=0,shakeCool=0;
+function heartStep(gx,gy,dt){const h=heart;let ux=(h.x-h.px)*.997,uy=(h.y-h.py)*.997;h.px=h.x;h.py=h.y;h.x+=ux+gx*dt*dt;h.y+=uy+gy*dt*dt;
+ ux=h.x-h.px;uy=h.y-h.py;const R=RP-HR,r=Math.hypot(h.x,h.y);
+ if(r>R){const nx=h.x/r,ny=h.y/r,vn=ux*nx+uy*ny;h.x=nx*R;h.y=ny*R;if(vn>0){ux-=1.6*vn*nx;uy-=1.6*vn*ny}h.px=h.x-ux;h.py=h.y-uy}}
+function heartB(l){const dx=l.x-heart.x,dy=l.y-heart.y,c=Math.cos(heart.a),s=Math.sin(heart.a);
+ const x=(dx*c+dy*s)/HS,y=(dy*c-dx*s)/HS+.12,q=x*x+y*y-1,f=q*q*q-x*x*y*y*y;return Math.min(1,Math.max(0,-f/.1))}
+/* three shakes in a row (each within 0.7 s of the last) switch between the light and the heart */
+let shakes=0,lastShake=0;
+function addShake(){const now=performance.now();if(now-lastShake>700)shakes=0;lastShake=now;if(shakeCool>0)return;if(++shakes>=3){shakes=0;toggleHeart()}}
+function toggleHeart(){heartOn=!heartOn;shakeCool=.6;
+ if(heartOn){heart.x=heart.y=0;heart.px=(Math.random()-.5)*.3;heart.py=-.25;heart.a=0}slosh(10);say(heartOn?AGAIN:HOW)}
+function spin(da){const c=Math.cos(da),s=Math.sin(da);{const h=heart;let x=h.x,y=h.y;h.x=x*c-y*s;h.y=x*s+y*c;x=h.px;y=h.py;h.px=x*c-y*s;h.py=x*s+y*c}for(const p of P){let x=p.x,y=p.y;p.x=x*c-y*s;p.y=x*s+y*c;x=p.px;y=p.py;p.px=x*c-y*s;p.py=x*s+y*c}}
 
 /* motion: yaw/pitch/roll on springs, so the pendant swings back and the fluid sloshes */
 const st={y:0,x:0,z:0,vy:0,vx:0,vz:0},tg={y:0,x:0,z:0};
@@ -383,41 +405,52 @@ function hit(e){if(!ready)return null;const r=cv.getBoundingClientRect();ctr.set
 function limits(){const hh=camera.position.z*tnH(),hw=hh*camera.aspect;return {x:Math.max(0,hw-.6),y:Math.max(0,hh-.6)}}
 const clamp=(v,a)=>Math.max(-a,Math.min(a,v));
 let twist=null;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);
- const h=!e.shiftKey&&e.button===0?hit(e):null;
- if(h&&h.k==='c'&&X.s<.05){carry={x:e.clientX,y:e.clientY,ox:hand.x,oy:hand.y};cv.style.cursor='grabbing'}
- else if(h&&h.k==='r'&&(X.s<.05||e.pointerType!=='touch')){twist={cx:h.cx,cy:h.cy,a:Math.atan2(-(e.clientY-h.cy),e.clientX-h.cx),t:performance.now()};st.vz=0;cv.style.cursor='grabbing'}
+/* the canvas sits above the text (so the pendant is never covered) but lets every click through;
+   the page decides here whether a press is meant for the pendant */
+const ui=e=>e.target&&e.target.closest&&e.target.closest('a,button,input,label,select,textarea');
+const txt=e=>e.target&&e.target.closest&&e.target.closest('nav,.copy,.ctrl,.specs,.card,.foot,.flyers');
+addEventListener('pointerdown',e=>{if(ui(e)||e.button>0)return;
+ const h=!e.shiftKey?hit(e):null;if(!h&&txt(e))return;if(e.pointerType==='mouse')e.preventDefault();if(h)cv.focus({preventScroll:true});
+ if(h&&h.k==='c'&&X.s<.05){carry={x:e.clientX,y:e.clientY,ox:hand.x,oy:hand.y};root.style.cursor='grabbing'}
+ else if(h&&h.k==='r'&&(X.s<.05||e.pointerType!=='touch')){twist={cx:h.cx,cy:h.cy,a:Math.atan2(-(e.clientY-h.cy),e.clientX-h.cx),t:performance.now()};st.vz=0;root.style.cursor='grabbing'}
  else drag={x:e.clientX,y:e.clientY}});
-cv.addEventListener('pointermove',e=>{
- if(carry){const u=upp(),lm=limits();hand.tx=clamp(carry.ox+(e.clientX-carry.x)*u,lm.x);hand.ty=clamp(carry.oy-(e.clientY-carry.y)*u,lm.y)}
+addEventListener('pointermove',e=>{
+ if(carry){const u=upp(),lm=limits();hand.tx=clamp(carry.ox+(e.clientX-carry.x)*u,lm.x);hand.ty=clamp(carry.oy-(e.clientY-carry.y)*u,lm.y);
+  /* each left-right swing of at least T pixels counts as one shake */
+  const x=e.clientX,S=carry.sw||(carry.sw={d:0,ext:carry.x}),T=Math.min(80,innerWidth*.07);
+  if(S.d===0){if(Math.abs(x-S.ext)>T){S.d=Math.sign(x-S.ext);S.ext=x;addShake()}}
+  else if((x-S.ext)*S.d>0)S.ext=x;
+  else if(Math.abs(x-S.ext)>T){S.d=-S.d;S.ext=x;addShake()}}
  else if(twist){const a=Math.atan2(-(e.clientY-twist.cy),e.clientX-twist.cx),now=performance.now();let da=a-twist.a;
   da-=Math.round(da/(2*Math.PI))*2*Math.PI;twist.a=a;st.z+=da;
   st.vz=clamp(st.vz*.5+.5*da/Math.max(.008,(now-twist.t)/1000),14);twist.t=now}
  else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
   st.y+=dx*.012;st.x=Math.max(-1.3,Math.min(1.3,st.x+dy*.01));st.vy=dx*.7;st.vx=dy*.6}
- else if(e.pointerType==='mouse'){const h=hit(e);cv.style.cursor=h?(h.k==='c'&&X.s<.05?'grab':h.k==='r'?'alias':'ew-resize'):'ew-resize'}});
-const end=()=>{drag=null;cv.style.cursor='';
+ else if(e.pointerType==='mouse'){const h=ui(e)?null:hit(e);root.style.cursor=h?(h.k==='c'&&X.s<.05?'grab':h.k==='r'?'alias':'ew-resize'):ui(e)||txt(e)?'':'ew-resize'}});
+const end=()=>{drag=null;root.style.cursor='';
  if(carry){carry=null;hand.tx=0;hand.ty=0}
   if(twist){if(performance.now()-twist.t>120)st.vz=0;twist=null;const n=Math.round(st.z/(2*Math.PI));st.z-=n*2*Math.PI;prevZ-=n*2*Math.PI}};
-cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
 /* on phones a vertical swipe beside the pendant scrolls the page; a touch that starts on the
    pendant (pointerdown runs first and sets carry or twist) holds it instead of scrolling */
-cv.addEventListener('touchstart',e=>{if(carry||twist)e.preventDefault()},{passive:false});
-cv.addEventListener('touchmove',e=>{if(carry||twist)e.preventDefault()},{passive:false});
+addEventListener('touchstart',e=>{if(carry||twist)e.preventDefault()},{passive:false});
+addEventListener('touchmove',e=>{if(carry||twist)e.preventDefault()},{passive:false});
 /* scroll while holding it to tilt it */
-cv.addEventListener('wheel',e=>{if(!carry)return;e.preventDefault();holdTilt=clamp(holdTilt+e.deltaY*.0025,1.1)},{passive:false});
-cv.addEventListener('dblclick',()=>shake());
-let lastTap=0;cv.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const t=performance.now();if(t-lastTap<300)shake();lastTap=t});
+addEventListener('wheel',e=>{if(!carry)return;e.preventDefault();holdTilt=clamp(holdTilt+e.deltaY*.0025,1.1)},{passive:false});
+addEventListener('dblclick',e=>{if(!ui(e)&&hit(e))shake()});
+let lastTap=0;addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||ui(e)||!hit(e))return;const t=performance.now();if(t-lastTap<300)shake();lastTap=t});
 cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];
  if(k){st.vy+=k[0];st.vx+=k[1];e.preventDefault()}
  else if(e.key==='q'||e.key==='e'){st.vz+=e.key==='q'?3:-3;e.preventDefault()}else if(e.key===' '){shake();e.preventDefault()}});
-function shake(){st.vz+=(Math.random()<.5?-1:1)*4;st.vx+=2;slosh(12)}
+function shake(){st.vz+=(Math.random()<.5?-1:1)*4;st.vx+=2;slosh(12);addShake()}
 /* phone tilt: works where the browser allows motion sensors (not inside every embedded viewer) */
 /* phone tilt: off until "Tilt with phone" is pressed, then the pendant follows how the phone tilts
    from the way it was held at that moment (where the browser shares motion sensors) */
 let motionOn=false,base=null;const motionB=$('motionB'),moveNote=$('moveNote');
+addEventListener('devicemotion',e=>{if(!motionOn)return;const a=e.acceleration;if(!a||a.x==null)return;
+ const m=Math.hypot(a.x,a.y,a.z||0),now=performance.now();if(m>14&&now-peakT>250){peakT=now;addShake()}});let peakT=0;
 addEventListener('deviceorientation',e=>{if(!motionOn||e.beta==null)return;const g=e.gamma||0;if(!base)base={b:e.beta,g};
- tilt={x:clamp((e.beta-base.b)*Math.PI/180,.8),z:clamp(-(g-base.g)*Math.PI/180,.9)}});
+ tilt={x:clamp((e.beta-base.b)*Math.PI/180,.8),z:clamp((g-base.g)*Math.PI/180,.9)}});
 function setMotion(on){motionOn=on;base=null;tilt=null;motionB.setAttribute('aria-pressed',on);motionB.textContent=on?'Phone tilt on':'Tilt with phone'}
 motionB.onclick=async()=>{moveNote.textContent='';if(motionOn){setMotion(false);return}
  const D=window.DeviceOrientationEvent;
@@ -428,6 +461,11 @@ motionB.onclick=async()=>{moveNote.textContent='';if(motionOn){setMotion(false);
 const replay=()=>{if(!ready)return;boot=performance.now()+400;L.forEach(l=>l.b=0);slosh(6)};
 $('replay').onclick=replay;$('replay2').onclick=replay;
 /* touch versions of Q, E and space, plus a toss: throw it up and let the cord catch it */
+/* the magic line: it invites a shake, then says how; pressing it shakes the pendant too */
+const magic=$('magic'),HOW=(touch?'Hold':'Grab')+' the middle of the pendant and shake it left and right 3 times',
+ AGAIN='Shake it left and right 3 times again to bring the light back';let sayT=0;
+function say(t){clearTimeout(sayT);magic.classList.add('fade');sayT=setTimeout(()=>{magic.textContent=t;magic.classList.remove('fade')},400)}
+magic.onclick=()=>{if(ready)shake()};
 $('tiltL').onclick=()=>{st.vz+=3};$('tiltR').onclick=()=>{st.vz-=3};$('shakeB').onclick=()=>shake();
 $('tossB').onclick=()=>{if(!ready||carry)return;hand.vy=Math.sqrt(2*G*limits().y*.6);hand.vx=(Math.random()-.5)*2;slosh(4)};
 $('order').onclick=()=>{$('note').textContent='Checkout isn’t connected in this prototype.'};
@@ -502,11 +540,16 @@ function tick(now){
  down.set(-acc.x*KF,-70-acc.y*KF,0).applyQuaternion(qi);
  const dz=st.z-prevZ;prevZ=st.z;spin(-dz*.85);
  for(let s=0;s<3;s++)step(down.x,down.y,dt/3);
+ /* a hard shake (strong, sustained movement, or three quick shakes) turns the heart on or off */
+ shakeCool-=dt;
+ hm+=((heartOn?1:0)-hm)*Math.min(1,dt*5);
+ if(hm>.001){for(let s=0;s<3;s++)heartStep(down.x,down.y,dt/3);
+  if(Math.hypot(down.x,down.y)>25){let d=Math.atan2(down.x,-down.y)-heart.a;d-=Math.round(d/(2*Math.PI))*2*Math.PI;heart.a+=d*Math.min(1,dt*5)}}
  /* each LED from the fluid around it, masked by the start-up ripple */
  const since=(now-boot)/1000;let sum=0;
  for(let i=0;i<N;i++){const l=L[i];let w=0;
   for(const p of P){const dx=p.x-l.x,dy=p.y-l.y,d2=dx*dx+dy*dy;if(d2<1.8)w+=1-d2/1.8}
-  let target=Math.min(1,w*.85);
+  let target=Math.min(1,w*.85);if(hm>.001)target=target*(1-hm)+heartB(l)*hm;
   const wake=since-l.d*.06;
   if(wake<0)target=0;else{const f=Math.exp(-wake*3.2);target=Math.max(target*Math.min(1,wake*1.6),f)}
   l.b+=(target-l.b)*.35;aB.array[i]=l.b;hB.array[i]=l.b;sum+=l.b}
@@ -522,7 +565,7 @@ function tick(now){
   glowEl.style.left=((ctr.x+1)/2*100).toFixed(2)+'%';glowEl.style.top=((1-ctr.y)/2*100).toFixed(2)+'%';
   const k=lum*.3,mix=(a,bb)=>Math.round(a+(bb-a)*k);
   root.style.setProperty('--lit',`rgb(${mix(216,r)},${mix(219,g)},${mix(225,b)})`);
-  h1.style.textShadow=`0 0 ${Math.round(30+lum*30)}px rgba(${r},${g},${b},${(lum*.3).toFixed(2)})`}
+  h1.style.filter=`drop-shadow(0 0 ${Math.round(10+lum*14)}px rgba(${r},${g},${b},${(lum*.35).toFixed(2)}))`}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 }}
